@@ -1,0 +1,17 @@
+{
+  "n_test": 2158,
+  "rr_printed": 2144,
+  "hr_printed": 1720,
+  "rr_or_hr_printed": 2158,
+  "rhythm_named": 2149,
+  "premature_named": {
+    "extra_beats_noted": {
+      "n": 192,
+      "named": 114
+    },
+    "not_noted": {
+      "n": 1966,
+      "named": 62
+    }
+  }
+}

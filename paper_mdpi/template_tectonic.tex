@@ -1,0 +1,12 @@
+% Local builds with Tectonic only (see the Makefile); Overleaf and MDPI compile template.tex itself with pdfLaTeX.
+% Tectonic (XeTeX) cannot convert the EPS logo that the MDPI class puts on the first page. Here a request for X.eps is
+% redirected to X.pdf (make creates Definitions/logo-mdpi.pdf from the .eps file with Ghostscript); without that file
+% the logo is left out. Then template.tex is read unchanged.
+\AtBeginDocument{%
+  \let\IncludeGraphicsOfClass\includegraphics
+  \renewcommand{\includegraphics}[2][]{%
+    \IfEndWith{#2}{.eps}%
+      {\StrGobbleRight{#2}{4}[\EPSBaseName]%
+       \IfFileExists{\EPSBaseName.pdf}{\IncludeGraphicsOfClass[#1]{\EPSBaseName.pdf}}{}}%
+      {\IncludeGraphicsOfClass[#1]{#2}}}}
+\input{template}

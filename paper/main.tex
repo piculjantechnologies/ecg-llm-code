@@ -1,0 +1,35 @@
+% Manuscript; the Supplementary Information is the separate supplement.tex.
+% Build both with: make  (pdflatex + bibtex), or  conda run -n tex make  (Tectonic).
+%
+% Order: title page, abstract (<= 250 words, one paragraph: motivation and aim, methods, results, conclusion),
+% Introduction (no subheadings), Methods (ending with an ethics subsection), Results, Discussion (no subheadings),
+% Data availability, Code availability, Acknowledgements, Author contributions, Competing interests, References. The
+% title has at most 15 words. This is IMRaD order; the journal's Article format lists Methods after the Discussion.
+\documentclass[11pt]{article}
+\newcommand{\ExternalDocument}{supplement}
+\input{preamble}
+
+\title{\PaperTitle}
+\author{Neven Pi\v{c}uljan\textsuperscript{1} and Alan Jovi\'c\textsuperscript{2}\\[0.5ex]
+  \textsuperscript{1}Pi\v{c}uljan Technologies, Zagreb, Croatia\\
+  \textsuperscript{2}University of Zagreb Faculty of Electrical Engineering and Computing, Zagreb, Croatia\\[0.5ex]
+  Correspondence: Neven Pi\v{c}uljan, \texttt{neven@piculjantechnologies.ai}}
+\date{}
+
+\setcounter{secnumdepth}{0}  % unnumbered headings in the main text
+\begin{document}
+\maketitle
+\linenumbers
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/04_methods}
+\input{sections/02_results}
+\input{sections/03_discussion}
+\input{sections/05_statements}
+\input{sections/06_endmatter}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

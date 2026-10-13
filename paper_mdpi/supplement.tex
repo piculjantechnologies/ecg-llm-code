@@ -1,0 +1,378 @@
+%  Supplementary Materials of template.tex, in the MDPI class with the article type "supfile", which numbers tables and
+%  figures S1, S2, ... The manuscript cites the items below by these numbers (Table S1, Figure S1, Section S1): if their
+%  order changes here, the numbers in template.tex and in its Supplementary Materials statement must be changed by hand.
+
+%=================================================================
+\documentclass[make,supfile,submit,moreauthors]{Definitions/mdpi}
+% The first option is the journal, as in template.tex.
+
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+
+%=================================================================
+\usepackage{upquote}   % straight quotes in the verbatim listings (prompt, transcript), so that copied code stays valid Python
+\usepackage{placeins}  % \FloatBarrier
+
+% Numbers and whole tables are macros defined in generated/*.tex, as in template.tex; the listings of Sections S1--S3
+% and S5 and the body of Table S6 are also generated (python analysis/si.py in the project repository).
+\input{generated/results}
+\input{generated/posthoc}
+\input{generated/replay}
+\input{generated/recalibration}
+\input{generated/reference}
+\input{generated/printed}
+\input{generated/single_lead}
+\input{generated/example}
+
+% The generated tables use L{width} for a left-aligned paragraph column (the class defines L without an argument, for
+% tabularx, which is not used in this file).
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Tables are set across the full page width, with the caption above the text column, as the wide tables of the MDPI
+% template. The table environment is redefined for this, because several tables are generated complete, as macros.
+\let\TableOfClass\table
+\let\endTableOfClass\endtable
+\renewenvironment{table}[1][!htbp]{\TableOfClass[#1]\begin{adjustwidth}{-\extralength}{0cm}%
+  \captionsetup{margin={\extralength,0cm}}\TableSizes}{\end{adjustwidth}\endTableOfClass}
+% The tables were laid out for an 11 pt document, and this class is 10 pt: inside a table, \footnotesize and
+% \scriptsize give the next larger size (9 and 8 pt), which restores the original sizes.
+\newcommand{\TableSizes}{\let\scriptsize\footnotesize\let\footnotesize\small}
+
+% A page of floats starts at the top instead of being centred vertically, and its floats are stacked.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\setlength{\@fpsep}{\floatsep}
+\makeatother
+
+% The left column of the first page (dates of receipt and publication) is left empty in this file.
+\renewcommand{\contentleftcolumn}{}
+
+% Sections are numbered S1, S2, ..., like the tables and figures.
+\renewcommand{\thesection}{S\arabic{section}}
+
+%=================================================================
+% Title and authors as in template.tex (the class prints "Supplementary Materials:" before the title)
+\Title{A General-Purpose Language Model Writes Its Own Code to Classify Raw 12-Lead ECGs without Training}
+
+\newcommand{\orcidauthorA}{0009-0002-3772-6019} % Add \orcidB{} behind the author's name
+\newcommand{\orcidauthorB}{0000-0003-3821-8091} % Add \orcidA{} behind the author's name
+
+\Author{Neven Pi\v{c}uljan \orcidA{} and Alan Jovi\'{c} \orcidB{}}
+
+\AuthorNames{Neven Pi\v{c}uljan and Alan Jovi\'{c}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\nolinenumbers  % the listings and tables below are easier to read without line numbers
+
+% MDPI does not allow a reference list in the Supplementary Materials. The citations in this file show the numbers of
+% the reference list of the manuscript: generated/manuscript_citations.tex holds the \bibcite lines of the manuscript's
+% .aux file (written by make after each build of template.pdf), which define every citation for natbib. With no
+% reference list here to point to, the citations are not links.
+\input{generated/manuscript_citations}
+\makeatletter
+\renewcommand{\hyper@natlinkstart}[1]{}
+\renewcommand{\hyper@natlinkend}{}
+\renewcommand{\hyper@natlinkbreak}[2]{#1}
+\makeatother
+
+\noindent\textbf{Contents}
+\begin{itemize}
+  \item Table~\ref{tab:characteristics}: characteristics of the benchmark splits
+  \item Table~\ref{tab:criteria}: diagnostic criteria in the frozen prompt and the closest published criteria
+  \item Table~\ref{tab:measurements}: measurements stated in the key findings (post hoc)
+  \item Table~\ref{tab:provenance}: stated measurements and labelled values in the printed code output (post hoc)
+  \item Table~\ref{tab:perclass}: discrimination by superclass on the test fold
+  \item Table~\ref{tab:benchmark}: macro AUROC compared with published results
+  \item Table~\ref{tab:statements}: discrimination by diagnostic statement (post hoc)
+  \item Table~\ref{tab:subgroups}: macro AUROC by subgroup, and MI discrimination by the annotator's likelihood (post
+    hoc)
+  \item \textcolor{blue}{Table~\ref{tab:recalibration}: recalibration and thresholds fixed on the validation fold (post hoc)}
+  \item \textcolor{blue}{Table~\ref{tab:reference}: stated measurements against the measurements of two commercial ECG programs
+    (post hoc)}
+  \item \textcolor{blue}{Table~\ref{tab:printed}: stated measurements against the values that the model's code printed (post hoc)}
+  \item \textcolor{blue}{Table~\ref{tab:singlelead}: lead~\SLLead{} only against 12 leads on validation records (post hoc)}
+  \item Figure~\ref{fig:usage}: code runs, output tokens and cost per record
+  \item Figure~\ref{fig:curves}: ROC and precision--recall curves; reliability curves (post hoc)
+  \item Section~\ref{app:example}: example user message
+  \item Section~\ref{app:prompt}: system prompt
+  \item Section~\ref{app:schema}: output schema
+  \item Section~\ref{app:cost}: token usage and cost of the test run
+  \item Section~\ref{app:transcript}: transcript of the example record
+\end{itemize}
+\textcolor{blue}{Numbers in square brackets refer to the reference list of the main article.}
+% Items are numbered, and placed, in the order of their first citation in the manuscript (tables, figures and
+% sections each in their own sequence); \FloatBarrier keeps the figures from floating ahead of the tables.
+
+\CharacteristicsTable
+\begin{table}[!htbp]
+  \centering
+  \caption{Diagnostic criteria in the frozen prompt and the closest published criteria. The criteria of Step 2 of
+  the frozen prompt (Section~\ref{app:prompt}), written for this study as a condensed list; the
+  ``Published criterion'' column gives the closest criterion in the cited source and the ``Difference'' column how the
+  prompt departs from it. Amplitudes in mV (0.1\,mV is 1\,mm at standard gain).}
+  \label{tab:criteria}
+  \footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.9}
+  \begin{tabular}{L{0.32\linewidth}L{0.43\linewidth}L{0.19\linewidth}}
+    \toprule
+    Criterion in the prompt & Published criterion & Difference \\
+    \midrule
+    \multicolumn{3}{l}{\textit{CD}} \\
+    QRS $\geq$120\,ms with bundle-branch-block morphology & Complete left or right bundle branch block: QRS
+      $\geq$120\,ms in adults~\citep{surawicz2009recommendations} & Matches \\
+    QRS $\geq$120\,ms with non-specific widening & Non-specific intraventricular conduction disturbance: QRS
+      $>$110\,ms without the morphology of a bundle branch block~\citep{surawicz2009recommendations} & Higher threshold \\
+    QRS 110--119\,ms, incomplete block & Incomplete right or left bundle branch block: QRS
+      110--119\,ms~\citep{surawicz2009recommendations} & Matches \\
+    Marked left or right axis for fascicular blocks & Left anterior fascicular block: axis $-45^\circ$ to $-90^\circ$;
+      left posterior: $+90^\circ$ to $+180^\circ$~\citep{surawicz2009recommendations} & No angle given \\
+    PR $>$200\,ms for first-degree AV block & PR $>$200\,ms~\citep{kusumoto2019bradycardia} & Matches \\
+    Short PR with a delta wave for pre-excitation & PR $<$120\,ms, delta wave and QRS
+      $>$120\,ms~\citep{surawicz2009recommendations} & No thresholds given \\
+    \addlinespace[1pt]
+    \multicolumn{3}{l}{\textit{MI}} \\
+    Pathological Q waves ($\geq$40\,ms or deeper than a quarter of R) in two contiguous leads & Q $\geq$30\,ms and
+      $\geq$0.1\,mV deep, or QS, in two contiguous leads; a shorter duration (20\,ms) in V2--V3, and a criterion for
+      posterior infarction~\citep{thygesen2018fourth} & Longer duration; depth relative to R, not absolute; no V2--V3 or
+      posterior criterion \\
+    Poor R progression & Loss of precordial R-wave amplitude, described as a less specific sign of
+      ischaemia~\citep{thygesen2018fourth} & Not a diagnostic criterion \\
+    Territorial ST elevation with reciprocal depression & ST elevation as below; reciprocal ST depression usually
+      reflects acute coronary occlusion~\citep{thygesen2018fourth} & Consistent \\
+    \addlinespace[1pt]
+    \multicolumn{3}{l}{\textit{STTC}} \\
+    ST depression $\geq$0.05\,mV at J+60\,ms (horizontal or downsloping) in two contiguous leads & New horizontal or
+      downsloping ST depression $\geq$0.05\,mV in two contiguous leads~\citep{thygesen2018fourth} & Same threshold \\
+    ST elevation at the J point $\geq$0.1\,mV ($\geq$0.15--0.25\,mV in V2--V3 depending on age and sex) in two
+      contiguous leads, without an MI pattern & In V2--V3, $\geq$0.2\,mV in men aged 40 or older, $\geq$0.25\,mV in men
+      under 40 and $\geq$0.15\,mV in women; $\geq$0.1\,mV in the other
+      leads~\citep{thygesen2018fourth,wagner2009recommendations} & Thresholds by age and sex not given \\
+    T-wave inversion where T should be upright & T inversion $>$0.1\,mV in two contiguous leads with a prominent R wave
+      or R/S $>$1~\citep{thygesen2018fourth} & No amplitude or lead condition \\
+    A long QTc & Prolonged QTc: $\geq$450\,ms in men, $\geq$460\,ms in women~\citep{rautaharju2009recommendations} & No
+      threshold; not specific to ischaemia, but PTB-XL assigns long QT (LNGQT) to STTC~\citep{Wagner2020} \\
+    \addlinespace[1pt]
+    \multicolumn{3}{l}{\textit{HYP}} \\
+    Sokolow--Lyon $\geq$3.5\,mV & S in V1 plus R in V5 or V6, 3.5\,mV~\citep{Sokolow1949} & Matches \\
+    Cornell $>$2.8\,mV (men) or $>$2.0\,mV (women) & R in aVL plus S in V3 $>$2.8\,mV in men and $>$2.0\,mV in
+      women~\citep{Casale1985} & Matches \\
+    R aVL $>$1.1\,mV & R in aVL, 1.1\,mV~\citep{Sokolow1949,hancock2009recommendations} & Matches \\
+    Strain & ST--T changes accompanying left ventricular hypertrophy~\citep{hancock2009recommendations} & Not defined \\
+    Dominant R in V1 with right axis & Right ventricular hypertrophy: several criteria, among them right axis deviation
+      and the R/S ratio in V1 and in V5--V6~\citep{hancock2009recommendations} & One criterion only \\
+    P $>$0.25\,mV in II & Right atrial abnormality: P $>$0.25\,mV in II~\citep{hancock2009recommendations} & Matches \\
+    A deep and wide terminal negative P in V1 & Left atrial abnormality: terminal negative P in V1, with criteria for its
+      depth and duration~\citep{hancock2009recommendations} & No thresholds given \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\MeasurementTable
+\ProvenanceTable
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Discrimination by superclass on the test fold (\NTest{} records). The ``Positives'' column gives
+  the number (\%) of test records with the superclass label. The ``AUROC'' column gives the model's AUROC and the
+  ``Control AUROC'' column that of the age-and-sex control; the ``Difference'' column gives the model's AUROC minus the
+  control's, paired on the same resamples; and the ``AUPRC'' column gives the model's average precision, which without
+  skill equals the class prevalence (for the macro average, the mean prevalence). CIs are 95\% percentile bootstrap
+  CIs from the \NBoot{} resamples of the primary analysis; of the values by class, only the model's AUROC, without its
+  CI, was pre-specified.}
+  \label{tab:perclass}
+  \footnotesize\setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lrcccc}
+    \toprule
+    Class & Positives, $n$ (\%) & AUROC [95\% CI] & Control AUROC & Difference [95\% CI] & AUPRC \\
+    \midrule
+    NORM & \PosNORM{} (\PrevNORM) & \MainNORM{} [\MainNORMLow, \MainNORMHigh] & \AgeSexNORM &
+      $\CodeVsAgeSexNORM$ [$\CodeVsAgeSexNORMLow$, $\CodeVsAgeSexNORMHigh$] & \AUPRCNORM \\
+    MI & \PosMI{} (\PrevMI) & \MainMI{} [\MainMILow, \MainMIHigh] & \AgeSexMI &
+      $\CodeVsAgeSexMI$ [$\CodeVsAgeSexMILow$, $\CodeVsAgeSexMIHigh$] & \AUPRCMI \\
+    STTC & \PosSTTC{} (\PrevSTTC) & \MainSTTC{} [\MainSTTCLow, \MainSTTCHigh] & \AgeSexSTTC &
+      $\CodeVsAgeSexSTTC$ [$\CodeVsAgeSexSTTCLow$, $\CodeVsAgeSexSTTCHigh$] & \AUPRCSTTC \\
+    CD & \PosCD{} (\PrevCD) & \MainCD{} [\MainCDLow, \MainCDHigh] & \AgeSexCD &
+      $\CodeVsAgeSexCD$ [$\CodeVsAgeSexCDLow$, $\CodeVsAgeSexCDHigh$] & \AUPRCCD \\
+    HYP & \PosHYP{} (\PrevHYP) & \MainHYP{} [\MainHYPLow, \MainHYPHigh] & \AgeSexHYP &
+      $\CodeVsAgeSexHYP$ [$\CodeVsAgeSexHYPLow$, $\CodeVsAgeSexHYPHigh$] & \AUPRCHYP \\
+    \midrule
+    Macro average & -- & \MainAUROC{} [\MainAUROCLow, \MainAUROCHigh] & \AgeSexAUROC &
+      $\CodeVsAgeSex$ [$\CodeVsAgeSexLow$, $\CodeVsAgeSexHigh$] & \MainAUPRC \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Macro AUROC on the PTB-XL diagnostic superclass task (5 superclasses). Published values as reported by
+  their authors; this work on all \NTest{} test-fold records with 95\% percentile bootstrap CIs in brackets (\NBoot{}
+  resamples; results by class in Table~\ref{tab:perclass}).}
+  \label{tab:benchmark}
+  \footnotesize\renewcommand{\arraystretch}{0.97}
+  \input{generated/table_benchmark}
+  \par\smallskip
+  \begin{minipage}{\linewidth}\scriptsize
+  Original benchmark: the digits in parentheses give the uncertainty in the last digits, as printed
+  in~\citet{Strodthoff2021} (bootstrap); these models were
+  evaluated on the PTB-XL release before version 1.0.2, whose test fold had 2{,}163 records with a superclass; the
+  \NTest{} test records used here (version 1.0.3) are a subset of them with identical superclass labels.
+  $^\dagger$Split not stated, or a different test set (the multimodal-LLM rows use a \NOtherTestSet-record hold-out set;
+  RecursiveECG uses all 2{,}203 fold-10 records of an earlier PTB-XL release, including records without a
+  superclass); not directly comparable. RecursiveECG: a supervised classifier, initially a 12-lead ResNet, whose
+  architecture and code an LLM agent (DeepSeek-V4-Pro) revised in up to five rounds, keeping revisions that improved
+  validation performance; mean of 5 runs, each repeating the design process. HuBERT-ECG's self-supervised pretraining
+  corpus includes PTB-XL (unlabelled). PULSE and general-purpose LLM values: ref.~\citenum{liu2024teach}, Table~1.
+  SuPreME was pretrained on diagnostic labels extracted from reports by a language model, not on the report text.
+  The ``Input'' column gives what each method received; only this work received age and sex, and it received the
+  signal at 500\,Hz (other sampling rates as listed). Comparisons with published results are informal (no per-record predictions available).
+  \end{minipage}
+\end{table}
+
+\StatementTable
+\SubgroupTable
+
+% Added in the revision (blue).
+\begin{table}[!htbp]
+  \centering\color{blue}
+  \caption{\textcolor{blue}{Recalibration and thresholds, fixed on the validation fold and applied to the test fold (post hoc). For
+  each class, a logistic regression of the label on the log-odds of the model's probability was fitted on the
+  \RCNVal{} validation records read with the frozen prompt and applied to the probabilities of the \NTest{} test
+  records. The ``Raw'' columns give the calibration slope, expected calibration error (ECE) and Brier score of the model's probabilities on the
+  test fold, and the ``Recal.'' columns those of the recalibrated probabilities. The ``Threshold'' column gives the
+  probability that maximized Youden's index (sensitivity $+$ specificity $-$ 1) on the validation records; a test
+  record counted as positive when the model's probability was at or above it. Sensitivity and specificity are given
+  with 95\% percentile bootstrap CIs (\NBoot{} resamples); PPV and NPV are the positive and negative predictive
+  values at the prevalence of the test fold. The recalibration is monotone, so it changes neither the AUROC nor
+  these sensitivities and specificities.}}
+  \label{tab:recalibration}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \input{generated/table_recalibration}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering\color{blue}
+  \caption{\textcolor{blue}{Stated measurements against the measurements of two commercial ECG programs (test fold, post hoc).
+  The programs' measurements, by the Marquette 12SL (GE Healthcare) and the University of Glasgow program (Uni-G),
+  are those of PTB-XL+~\citep{Strodthoff2023ptbxlplus}. ``Stated'' is the value in the key findings, extracted as for
+  Table~\ref{tab:measurements}. Each pair is compared on the test records that have both values ($n$); the third
+  row of each block compares the two programs on the records with a stated value. The difference is the first value
+  minus the second (stated minus program; Uni-G minus 12SL), taken on the circle for the axis; its mean is given
+  with a 95\% percentile bootstrap CI (\NBoot{} resamples), and the 90th percentile (pct.) is that of the absolute
+  difference. The tolerance (tol.), given after the unit, was set for this comparison. QTc is Bazett's in both programs, and the prompt asked the model for Bazett's formula; for the axis, 12SL gives the frontal axis of the R wave.}}
+  \label{tab:reference}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \input{generated/table_reference}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering\color{blue}
+  \caption{\textcolor{blue}{Stated measurements against the values that the model's code printed (test fold, post hoc).
+  ``Printed'' is a value that the code of a record printed under the measurement's own label in any of its code
+  runs; where several were printed, the one nearest to the stated value was used, so that a difference means that no
+  value printed under the label matched the stated one. No plausibility range was applied to the printed values, and a stated range enters with its midpoint. The
+  first $n$ is the number of test records with a stated and a printed value. The limit is \SPQrsLimit\,ms or
+  $\SPAxisLimit^\circ$ (\SPHrLimit/min for heart rate); for the records that differ by more, the table gives their
+  number, the medians of their printed and stated values, and the number of them in which the stated value was closer
+  than the printed one to the value of each ECG program (Table~\ref{tab:reference}). Axis differences are taken on
+  the circle.}}
+  \label{tab:printed}
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \input{generated/table_printed}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering\color{blue}
+  \caption{\textcolor{blue}{The frozen configuration on lead~\SLLead{} only, against the first 12-lead run on the same
+  \SLN{} validation records (AUROC; post hoc). The files held the columns \texttt{t\_ms} and \texttt{\SLLead}. In
+  the user message, the sentence on the file read ``The attached file d0001.csv holds a raw 10-second recording of
+  lead~\SLLead{} only: its columns are t\_ms and \SLLead, and the other eleven leads are not available.'' and the
+  instruction read ``Classify it as described, as far as this one lead allows, then answer with the JSON object
+  only.'' The system prompt was not changed. All \SLN{} records were answered. The ``Difference'' column gives lead
+  \SLLead{} minus 12 leads, with a 95\% CI from the paired bootstrap; differences were computed before rounding.}}
+  \label{tab:singlelead}
+  \input{generated/table_single_lead}
+\end{table}
+\FloatBarrier
+
+\begin{figure}[!htbp]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\includegraphics[width=\fulllength]{figS2_usage}
+\end{adjustwidth}
+\caption{Tool use and cost per record in the test run (\NTest{} records). (\textbf{a}) Number of code runs.
+(\textbf{b}) Output tokens (reasoning, code and answer). (\textbf{c}) Cost at batch prices; the dashed line is the
+mean. Input tokens, not shown, averaged \InputTokensMean{} per record (\CacheReadPct\% read from the prompt cache);
+cache writes accounted for \CacheWriteCostPct\% of the cost.\label{fig:usage}}
+\end{figure}
+
+\begin{figure}[!htbp]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\includegraphics[width=\fulllength]{figS1_curves}
+\end{adjustwidth}
+\caption{ROC, precision--recall and reliability curves on the test fold. (\textbf{a}) ROC;
+(\textbf{b}) precision--recall (without skill, precision equals the class prevalence); (\textbf{c}) reliability (post
+hoc; colours as in (\textbf{a},\textbf{b})); all \NTest{} records. Reliability: predicted probabilities in ten
+equal-width bins (a probability on a bin edge goes to the upper bin, as for the expected calibration error; bins with
+at least 20 records shown), mean predicted probability against observed frequency; the dashed line is perfect
+calibration.\label{fig:curves}}
+\end{figure}
+\clearpage
+
+\section{Example User Message}\label{app:example}
+The user message of the record in Figure~1 (PTB-XL \texttt{ecg\_id} \ExampleECGID, validation fold), as
+sent (the long line is wrapped for the page, with the continuation indented), and the first rows of the attached file.
+\begin{adjustwidth}{-\extralength}{0cm}
+\input{generated/example_input}
+\end{adjustwidth}
+
+\section{System Prompt}\label{app:prompt}
+The complete system prompt of the frozen configuration, identical for every request. The exact text is the file
+\nolinkurl{prompts/reader_code_v2_measure.md} in the repository, whose SHA-256 hash begins \PromptSHA; here, long lines are wrapped for the page, with continuation lines indented. The criteria in Step 2 are compared with
+published criteria in Table~\ref{tab:criteria}.
+\begin{adjustwidth}{-\extralength}{0cm}
+\input{generated/prompt}
+\end{adjustwidth}
+
+\section{Output Schema}\label{app:schema}
+Responses were constrained to this JSON schema; probabilities outside $[0,1]$ would be clipped.
+\input{generated/schema}
+
+\section{Token Usage and Cost of the Test Run}\label{app:cost}
+The test run cost USD \CostTotal{} at batch prices, USD \CostPerRecord{} per record on average (median
+\CostPerRecordMedian, maximum \CostPerRecordMax; Figure~\ref{fig:usage}c). Input averaged
+\InputTokensMean{} tokens per record, because the prompt and the transcript so far were processed again after each code
+run, and \CacheReadPct\% of input tokens were read from the prompt cache (cache writes accounted for
+\CacheWriteCostPct\% of the cost).
+
+Each record was sent as its own request through the Message Batches interface, which halves the price. The system
+prompt was marked for prompt caching; the reported token counts show that the API also cached the context that grew
+during each request's tool loop, so nearly all input tokens were cache writes or cache reads. Cost was computed from
+the token counts the API reported for every request, at the list prices in the frozen configuration (USD 4 and 20 per
+million input and output tokens, cache writes at 1.25 times the input price and cache reads at USD 0.20 per million
+tokens, all halved for batches), which match the provider's published prices~\citep{anthropic2026pricing}. The
+provider bills container time of the sandbox only beyond a monthly free allowance~\citep{anthropic2026pricing}; none
+was charged, so the cost consists of tokens only.
+
+\section{Transcript of the Example Record}\label{app:transcript}
+Every code run of the model for the record in Figure~1, with the printed output (long outputs cut after
+30 lines, as marked), the summarized reasoning returned by the API and the final answer. Lines longer than the page
+are wrapped; non-ASCII symbols are transliterated.
+\begin{adjustwidth}{-\extralength}{0cm}
+\let\scriptsize\footnotesize  % as in the tables: the size for which the lines of the listing were wrapped
+\input{generated/transcript}
+\end{adjustwidth}
+
+% No reference list here: every reference cited above is in the reference list of the manuscript, and the citations show
+% its numbers (see the top of the document body).
+
+\end{document}

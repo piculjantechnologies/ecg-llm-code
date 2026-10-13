@@ -1,0 +1,16 @@
+# build files of template.tex and supplement.tex (see the Makefile)
+/*.aux
+/*.bbl
+/*.blg
+/*.log
+/*.out
+/*.toc
+/*.xdv
+/*.fls
+/*.fdb_latexmk
+/*.synctex.gz
+/template.pdf
+/template_tectonic.pdf
+/supplement.pdf
+# MDPI's class and style files, copied from the MDPI LaTeX template; not part of the repository
+/Definitions/
